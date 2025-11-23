@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>樊保坤 - AI 医疗专家简历 & 智能诊疗系统</title>
+    
+    <!-- 配置 Tailwind 使用 class 模式来实现手动/时间控制的暗黑模式 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#172033', // 自定义更深的背景色
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- 使用 jsDelivr 加速图标库 -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+    <!-- 使用 jsDelivr 加速 Markdown 解析器 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <style>
+        /* 系统字体优化 */
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+            transition: background-color 0.5s ease, color 0.5s ease; /* 主题切换时的平滑过渡 */
+        }
+
+        /* 渐变文字 */
+        .gradient-text {
+            background: linear-gradient(to right, #2563eb, #06b6d4, #2563eb);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        /* 光标 (暗黑模式适配) */
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #0f172a;
+            animation: blink 1s step-end infinite;
+            margin-left: 4px;
+            vertical-align: middle;
+            height: 1em;
+        }
+        /* 在黑夜模式下光标变白 */
+        .dark .cursor {
+            background-color: #e2e8f0;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* 背景波浪 */
+        .waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 15vh;
+            min-height: 100px;
+            max-height: 150px;
+            z-index: -1;
+        }
+        .parallax > use { animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite; }
+        .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; }
+        .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; }
+        .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; }
+        .parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; }
+        @keyframes move-forever {
+            0% { transform: translate3d(-90px,0,0); }
+            100% { transform: translate3d(85px,0,0); }
+        }
+
+        /* 科技背景网格 */
+        .tech-bg {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 50%, rgba(0,0,0,0));
+        }
+        /* 暗黑模式下的网格调整 */
+        .dark .tech-bg {
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            opacity: 0.2;
+        }
+
+        /* AI 回复动画 */
+        .ai-response { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Markdown 样式适配 */
+        .prose p { margin-bottom: 0.5em; }
+        .prose strong { color: #0ea5e9; font-weight: 600; }
+        .prose ul { list-style-type: disc; padding-left: 1.2em; margin-bottom: 0.5em; }
+        .prose h3 { font-size: 1.1em; font-weight: bold; margin-top: 1em; color: #0f172a; }
+        
+        .dark .prose h3 { color: #f1f5f9; } /* 暗黑模式标题色 */
+        .dark .prose { color: #cbd5e1; } /* 暗黑模式正文色 */
+
+        /* 弹窗动画 */
+        #contact-modal, #symptom-modal { transition: opacity 0.3s ease-in-out; }
+        .modal-hidden { opacity: 0; pointer-events: none; }
+        .modal-visible { opacity: 1; pointer-events: auto; }
+        .modal-content { transform: scale(0.95); transition: transform 0.3s ease-in-out; }
+        .modal-visible .modal-content { transform: scale(1); }
+
+        /* --- 医疗剪影风格 (Medical Silhouette Style) --- */
+        .body-part {
+            fill: #92dad4; /* 白昼模式青色 */
+            stroke: #92dad4; 
+            stroke-width: 1px;
+            transition: fill 0.2s ease;
+            cursor: pointer;
+        }
+        /* 暗黑模式下人体稍微变暗一点，防止刺眼，或者保持发光感 */
+        .dark .body-part {
+            fill: #2dd4bf; /* 稍微亮一点的青色，在深色背景上发光 */
+            stroke: #2dd4bf;
+        }
+
+        /* 悬停高亮 */
+        .body-part:hover {
+            fill: #5abcb5; 
+            stroke: #5abcb5;
+            filter: drop-shadow(0 0 5px rgba(90, 188, 181, 0.4));
+            z-index: 10; 
+        }
+        .dark .body-part:hover {
+            fill: #14b8a6;
+            stroke: #14b8a6;
+            filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.6));
+        }
+
+        /* 选中状态 */
+        .body-part.selected {
+            fill: #0e7490; 
+            stroke: #0e7490;
+        }
+        .dark .body-part.selected {
+            fill: #22d3ee; /* 亮青色 */
+            stroke: #22d3ee;
+            filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.8));
+        }
+
+        .human-body-container { background: transparent; }
+        
+        /* 主题切换按钮特效 */
+        .theme-toggle-btn {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-toggle-btn:hover {
+            transform: rotate(15deg) scale(1.1);
+        }
+    </style>
+</head>
+<!-- 添加 transition-colors 实现平滑过渡 -->
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-50 min-h-screen flex flex-col relative overflow-x-hidden selection:bg-cyan-100 selection:text-cyan-900 transition-colors duration-500">
+
+    <!-- 背景网格 -->
+    <div class="fixed inset-0 tech-bg z-0 opacity-40 pointer-events-none"></div>
+
+    <!-- 导航栏 -->
+    <header class="w-full p-6 md:p-10 flex justify-between items-center z-20 relative bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm sticky top-0 border-b border-slate-100 dark:border-slate-800 transition-colors duration-500">
+        <div class="text-lg font-bold tracking-widest uppercase font-mono text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <i data-lucide="cpu" class="w-5 h-5 text-cyan-600 dark:text-cyan-400"></i>
+            Fan Baokun
+        </div>
+        
+        <div class="flex items-center gap-4 md:gap-6">
+            <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-500 dark:text-slate-400">
+                <a href="#about" class="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">关于我</a>
+                <a href="#diagnostic-tool" class="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1 font-bold text-cyan-600 dark:text-cyan-400"><i data-lucide="scan-face" class="w-3 h-3"></i> 智能自诊</a>
+                <a href="#ai-demo" class="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1"><i data-lucide="brain-circuit" class="w-3 h-3"></i> 科普助手</a>
+                <a href="#" onclick="toggleContactModal(true); return false;" class="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">联系方式</a>
+            </nav>
+            
+            <!-- 主题切换按钮 -->
+            <button id="theme-toggle" class="theme-toggle-btn p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-yellow-400 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 shadow-sm transition-all" title="切换白昼/黑夜模式">
+                <!-- 图标由 JS 动态生成 -->
+                <i data-lucide="sun" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <div class="flex-grow flex flex-col relative z-10 pb-32">
+        
+        <!-- 个人简介区域 -->
+        <section id="about" class="flex flex-col md:flex-row items-center justify-center w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-20 py-10 md:py-20">
+            <!-- 左侧文字 -->
+            <div class="w-full md:w-3/5 flex flex-col justify-center space-y-8 pt-10 md:pt-0 order-2 md:order-1">
+                
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight text-slate-900 dark:text-white transition-colors duration-500">
+                    将人工智能融入<br>
+                    <span id="typewriter" class="gradient-text"></span><span class="cursor"></span>
+                </h1>
+
+                <p class="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed transition-colors duration-500">
+                    致力于探索医疗与科技的边界。通过AI技术赋能传统医学，为患者提供更精准的诊疗方案，让复杂的医学知识变得触手可及。
+                </p>
+
+                <!-- 标签 -->
+                <div class="flex flex-wrap gap-4 items-center pt-4">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm px-4 py-2 rounded-full flex items-center gap-2 transition-colors duration-500">
+                        <i data-lucide="user" class="w-4 h-4 text-cyan-600 dark:text-cyan-400"></i>
+                        <span class="font-semibold text-slate-800 dark:text-slate-100">樊保坤</span>
+                    </div>
+                    <div class="h-6 w-px bg-slate-300 dark:bg-slate-600 hidden sm:block"></div>
+                    <span class="text-slate-600 dark:text-slate-400 font-medium flex items-center gap-2">
+                        <i data-lucide="graduation-cap" class="w-4 h-4"></i> 外科硕士
+                    </span>
+                    <span class="text-slate-600 dark:text-slate-400 font-medium flex items-center gap-2">
+                        <i data-lucide="stethoscope" class="w-4 h-4"></i> 执业医师
+                    </span>
+                </div>
+
+                <!-- 按钮 -->
+                <div class="flex gap-4 pt-4">
+                    <a href="#diagnostic-tool" class="px-8 py-3 bg-slate-900 dark:bg-slate-700 text-white rounded-full font-medium hover:bg-slate-800 dark:hover:bg-slate-600 transition-all hover:scale-105 active:scale-95 shadow-lg shadow-slate-200/50 dark:shadow-none flex items-center gap-2">
+                        <i data-lucide="scan-face" class="w-4 h-4 text-yellow-300"></i> 智能全身自诊
+                    </a>
+                    <button onclick="toggleContactModal(true)" class="px-8 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-600 rounded-full font-medium hover:border-cyan-500 dark:hover:border-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all hover:shadow-md">
+                        联系我
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧图片 -->
+            <div class="w-full md:w-2/5 flex justify-center items-center order-1 md:order-2 mb-8 md:mb-0 relative">
+                <!-- 装饰圆环 (暗黑适配) -->
+                <div class="absolute w-[300px] h-[300px] md:w-[450px] md:h-[450px] border border-cyan-100 dark:border-slate-700 rounded-full animate-[spin_10s_linear_infinite]"></div>
+                <div class="absolute w-[280px] h-[280px] md:w-[420px] md:h-[420px] border border-dashed border-slate-200 dark:border-slate-600 rounded-full animate-[spin_20s_linear_infinite_reverse]"></div>
+                
+                <!-- 头像容器 -->
+                <div class="relative w-64 h-64 md:w-96 md:h-96 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl shadow-cyan-100/50 dark:shadow-none z-10 group transition-all duration-500">
+                    <img 
+                        src="myphoto.png" 
+                        alt="樊保坤医生" 
+                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-cyan-900/20 to-transparent pointer-events-none"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 智能全身自诊系统 -->
+        <!-- 背景色适配 -->
+        <section id="diagnostic-tool" class="w-full max-w-7xl mx-auto px-6 md:px-12 py-20 border-t border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 transition-colors duration-500">
+            <div class="text-center mb-10">
+                <span class="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs font-bold tracking-wider uppercase mb-2 inline-block">AI Diagnostic System</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">AI 智能全身自诊</h2>
+                <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">点击下方人体模型的具体部位，勾选您的症状，AI 将为您进行初步诊断分析。</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-10 items-start">
+                
+                <!-- 左侧：人体模型 (SVG) -->
+                <!-- 容器背景色适配 -->
+                <div class="human-body-container w-full lg:w-1/3 flex justify-center relative bg-slate-100 dark:bg-slate-800/50 rounded-3xl pt-10 transition-colors duration-500">
+                   
+                    <svg viewBox="0 0 300 700" class="h-[600px] w-auto drop-shadow-lg">
+                        
+                        <!-- 1. 头部 (Head) -->
+                        <path id="body-head" class="body-part" 
+                            d="M150,20 C125,20 115,40 115,70 C115,105 132,120 150,120 C168,120 185,105 185,70 C185,40 175,20 150,20 Z" 
+                            onclick="selectBodyPart('头部', 'head')" />
+
+                        <!-- 2. 颈部 (Neck) -->
+                        <path id="body-neck" class="body-part" 
+                            d="M135,115 Q150,122 165,115 L168,135 Q150,140 132,135 Z" 
+                            onclick="selectBodyPart('颈部', 'neck')" />
+
+                        <!-- 3. 胸部 (Chest) -->
+                        <path id="body-chest" class="body-part" 
+                            d="M132,135 L85,140 L95,200 Q150,210 205,200 L215,140 L168,135 Q150,140 132,135 Z" 
+                            onclick="selectBodyPart('胸部', 'chest')" />
+
+                        <!-- 4. 腹部 (Abdomen) -->
+                        <path id="body-abdomen" class="body-part" 
+                            d="M95,200 Q150,210 205,200 L200,280 Q150,290 100,280 Z" 
+                            onclick="selectBodyPart('腹部', 'abdomen')" />
+
+                        <!-- 5. 骨盆 (Pelvis) -->
+                        <path id="body-pelvis" class="body-part" 
+                            d="M100,280 Q150,290 200,280 L195,310 L150,340 L105,310 Z" 
+                            onclick="selectBodyPart('骨盆/生殖', 'pelvis')" />
+
+                        <!-- 6. 左臂 (Left Arm) -->
+                        <path id="body-larm" class="body-part" 
+                            d="M85,140 C65,140 55,160 58,200 L55,260 L50,320 L60,340 L80,320 L85,260 L88,200 L95,200 L85,140 Z" 
+                            onclick="selectBodyPart('右臂', 'arm')" />
+
+                        <!-- 7. 右臂 (Right Arm) -->
+                        <path id="body-rarm" class="body-part" 
+                            d="M215,140 C235,140 245,160 242,200 L245,260 L250,320 L240,340 L220,320 L215,260 L212,200 L205,200 L215,140 Z" 
+                            onclick="selectBodyPart('左臂', 'arm')" />
+
+                        <!-- 8. 左腿 (Left Leg) -->
+                        <path id="body-lleg" class="body-part" 
+                            d="M105,310 L145,340 L142,440 L140,540 L135,630 L105,630 L105,540 L100,440 Z" 
+                            onclick="selectBodyPart('右腿', 'leg')" />
+
+                        <!-- 9. 右腿 (Right Leg) -->
+                        <path id="body-rleg" class="body-part" 
+                            d="M195,310 L155,340 L158,440 L160,540 L165,630 L195,630 L195,540 L200,440 Z" 
+                            onclick="selectBodyPart('左腿', 'leg')" />
+
+                    </svg>
+                    
+                    <!-- 提示标签 (暗黑适配) -->
+                    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-white/80 dark:bg-slate-900/80 backdrop-blur px-4 py-2 rounded-full text-sm text-cyan-800 dark:text-cyan-400 shadow-sm border border-cyan-100 dark:border-slate-700 pointer-events-none transition-colors">
+                        <i data-lucide="mouse-pointer-click" class="w-4 h-4 inline mr-1"></i> 点击部位开始诊断
+                    </div>
+                </div>
+
+                <!-- 右侧：症状列表与分析结果 -->
+                <div class="w-full lg:w-2/3 flex flex-col gap-6">
+                    
+                    <!-- 1. 选中的症状池 -->
+                    <div class="bg-white dark:bg-slate-850 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm transition-colors duration-500">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg flex items-center gap-2 text-slate-900 dark:text-slate-100">
+                                <i data-lucide="list-checks" class="w-5 h-5 text-cyan-600 dark:text-cyan-400"></i> 已选症状
+                            </h3>
+                            <button onclick="clearSymptoms()" class="text-xs text-red-500 hover:text-red-600 flex items-center gap-1">
+                                <i data-lucide="trash-2" class="w-3 h-3"></i> 清空
+                            </button>
+                        </div>
+                        
+                        <div id="selected-symptoms-list" class="min-h-[60px] bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 border border-dashed border-slate-200 dark:border-slate-700 flex flex-wrap gap-2 transition-colors duration-500">
+                            <span class="text-slate-400 dark:text-slate-500 text-sm italic self-center w-full text-center">暂无已选症状，请点击左侧人体模型选择...</span>
+                        </div>
+
+                        <button onclick="analyzeSymptoms()" id="analyze-btn" class="w-full mt-4 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white py-3 rounded-xl font-bold shadow-lg shadow-cyan-100 dark:shadow-none transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:scale-100">
+                            <i data-lucide="activity" class="w-4 h-4 inline mr-2"></i> 开始 AI 智能分析
+                        </button>
+                    </div>
+
+                    <!-- 2. 分析结果展示区 -->
+                    <div id="diagnosis-result-card" class="bg-white dark:bg-slate-850 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-xl hidden transition-colors duration-500">
+                        <div class="flex items-center gap-3 mb-4 border-b border-slate-100 dark:border-slate-700 pb-3">
+                            <div class="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-600 dark:text-green-400">
+                                <i data-lucide="clipboard-pulse" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900 dark:text-slate-100">诊断分析报告</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">基于豆包 AI 大模型分析</p>
+                            </div>
+                        </div>
+                        <div id="diagnosis-content" class="prose prose-sm prose-slate dark:prose-invert max-w-none">
+                            <!-- AI 内容将渲染在此处 -->
+                        </div>
+                        <div class="mt-6 p-3 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200 text-xs rounded-lg border border-yellow-100 dark:border-yellow-900/30 flex gap-2 items-start">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                            <div>
+                                <strong>免责声明：</strong> 本结果仅供参考，由人工智能生成，不代表最终医疗诊断。如有身体不适，请务必前往正规医院就诊。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI 功能演示区 -->
+        <section id="ai-demo" class="w-full max-w-6xl mx-auto px-6 md:px-12 mt-20 mb-10">
+            <div class="text-center mb-12">
+                <span class="px-3 py-1 bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 rounded-full text-xs font-bold tracking-wider uppercase mb-2 inline-block">Doubao (豆包) AI Supported</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">更多 AI 医疗体验</h2>
+                <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">除了自诊，您还可以咨询日常健康问题或翻译医学术语。</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- 功能 1: 健康问答 -->
+                <div class="bg-white dark:bg-slate-850 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden flex flex-col transition-colors duration-500">
+                    <div class="p-6 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700 flex items-center gap-3">
+                        <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
+                            <i data-lucide="message-circle-heart" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100">✨ 智能健康科普助手</h3>
+                        </div>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col gap-4">
+                        <div id="qa-result" class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 text-sm text-slate-600 dark:text-slate-300 min-h-[120px] flex items-center justify-center border border-dashed border-slate-200 dark:border-slate-700">
+                            <span class="text-slate-400 dark:text-slate-500 italic">AI 回复将显示在这里...</span>
+                        </div>
+                        <div class="mt-auto flex gap-2">
+                            <input type="text" id="qa-input" placeholder="例如：经常熬夜应该补充什么维生素？" class="flex-grow px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-cyan-500 outline-none text-sm transition-colors">
+                            <button onclick="askHealthQA()" id="qa-btn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"><i data-lucide="send" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 功能 2: 术语翻译 -->
+                <div class="bg-white dark:bg-slate-850 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden flex flex-col transition-colors duration-500">
+                    <div class="p-6 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700 flex items-center gap-3">
+                        <div class="p-2 bg-cyan-100 dark:bg-cyan-900/30 rounded-lg text-cyan-600 dark:text-cyan-400">
+                            <i data-lucide="file-text" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800 dark:text-slate-100">✨ 医学术语“翻译官”</h3>
+                        </div>
+                    </div>
+                    <div class="p-6 flex-grow flex flex-col gap-4">
+                        <div id="term-result" class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-4 text-sm text-slate-600 dark:text-slate-300 min-h-[120px] flex items-center justify-center border border-dashed border-slate-200 dark:border-slate-700">
+                            <span class="text-slate-400 dark:text-slate-500 italic">通俗易懂的解释将显示在这里...</span>
+                        </div>
+                        <div class="mt-auto flex gap-2">
+                            <input type="text" id="term-input" placeholder="例如：窦性心律不齐是什么意思？" class="flex-grow px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-cyan-500 outline-none text-sm transition-colors">
+                            <button onclick="simplifyTerm()" id="term-btn" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg transition-colors"><i data-lucide="wand-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 底部波浪背景 (颜色适配) -->
+    <div class="fixed bottom-0 left-0 w-full z-0 pointer-events-none">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax">
+                <!-- 波浪颜色：使用 CSS 变量或 class 很难直接控制 SVG fill，这里用半透明色，在深色背景下会自动变暗 -->
+                <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(6, 182, 212, 0.1)" /> 
+                <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(37, 99, 235, 0.1)" /> 
+                <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(6, 182, 212, 0.05)" />
+                <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(255,255,255,0.3)" class="dark:opacity-10" /> <!-- 在暗黑模式下减少白色波浪的不透明度 -->
+            </g>
+        </svg>
+    </div>
+
+    <!-- 模态框：联系方式 (暗黑适配) -->
+    <div id="contact-modal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4" aria-modal="true" role="dialog">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="toggleContactModal(false)"></div>
+        <div class="modal-content relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 flex flex-col items-center text-center z-10 transition-colors duration-300">
+            <button onclick="toggleContactModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
+            <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center text-green-600 dark:text-green-400 mb-4"><i data-lucide="message-square" class="w-6 h-6"></i></div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-1">添加微信好友</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">扫一扫下方二维码，开启医疗咨询</p>
+            <div class="w-full bg-slate-50 dark:bg-slate-700 p-4 rounded-xl border border-slate-100 dark:border-slate-600 mb-4">
+                <img src="微信图片_20251121142231_35_74.jpg" alt="微信二维码" class="w-full h-auto rounded-lg mix-blend-multiply" onerror="this.parentElement.innerHTML='<p class=text-red-500>图片未找到</p>'">
+            </div>
+            <p class="text-xs text-slate-400 dark:text-slate-500">微信号：<span class="font-mono">FanBaokun_Dr</span></p>
+        </div>
+    </div>
+
+    <!-- 模态框：症状选择器 (暗黑适配) -->
+    <div id="symptom-modal" class="modal-hidden fixed inset-0 z-50 flex items-center justify-center p-4" aria-modal="true" role="dialog">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeSymptomModal()"></div>
+        <div class="modal-content relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 z-10 flex flex-col max-h-[80vh] transition-colors duration-300">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 dark:border-slate-700 pb-3">
+                <h3 id="modal-part-name" class="text-xl font-bold text-slate-900 dark:text-white">头部 - 症状选择</h3>
+                <button onclick="closeSymptomModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+            
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">请勾选您在该部位感觉到的不适（可多选）：</p>
+            
+            <div id="symptom-checkboxes" class="flex-grow overflow-y-auto space-y-2 mb-4 pr-2">
+                <!-- 动态生成 -->
+            </div>
+
+            <button onclick="confirmSymptoms()" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white py-3 rounded-xl font-bold transition-colors">
+                确认添加
+            </button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- 弹窗逻辑 ---
+        function toggleContactModal(show) {
+            const modal = document.getElementById('contact-modal');
+            if (show) {
+                modal.classList.remove('modal-hidden');
+                modal.classList.add('modal-visible');
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.add('modal-hidden');
+                modal.classList.remove('modal-visible');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // --- 打字机特效 ---
+        const textElement = document.getElementById('typewriter');
+        const phrases = ["疾病诊疗", "健康咨询", "医药科普"];
+        let phraseIndex = 0, charIndex = 0, isDeleting = false, typeSpeed = 150, deleteSpeed = 80, pauseTime = 2000; 
+
+        function type() {
+            const currentPhrase = phrases[phraseIndex];
+            if (isDeleting) {
+                textElement.textContent = currentPhrase.substring(0, charIndex - 1);
+                charIndex--;
+                typeSpeed = deleteSpeed;
+            } else {
+                textElement.textContent = currentPhrase.substring(0, charIndex + 1);
+                charIndex++;
+                typeSpeed = 150 + Math.random() * 50; 
+            }
+            if (!isDeleting && charIndex === currentPhrase.length) {
+                isDeleting = true;
+                typeSpeed = pauseTime;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                typeSpeed = 300; 
+            }
+            setTimeout(type, typeSpeed);
+        }
+
+        // --- 主题切换逻辑 (升级版) ---
+        const themeBtn = document.getElementById('theme-toggle');
+        const htmlEl = document.documentElement;
+        
+        // 1. 初始化：检查是否有手动设置 -> 否则检查时间
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                // 如果有保存的偏好，直接使用
+                if (savedTheme === 'dark') {
+                    htmlEl.classList.add('dark');
+                } else {
+                    htmlEl.classList.remove('dark');
+                }
+            } else {
+                // 否则根据时间判断
+                const hour = new Date().getHours();
+                if (hour >= 8 && hour < 18) {
+                    htmlEl.classList.remove('dark');
+                } else {
+                    htmlEl.classList.add('dark');
+                }
+            }
+            updateThemeIcon();
+        }
+
+        // 2. 更新按钮图标
+        function updateThemeIcon() {
+            const isDark = htmlEl.classList.contains('dark');
+            // 如果是黑夜模式，显示小太阳(点击变白昼)；如果是白昼，显示月亮
+            const iconName = isDark ? 'sun' : 'moon'; 
+            themeBtn.innerHTML = `<i data-lucide="${iconName}" class="w-5 h-5"></i>`;
+            lucide.createIcons();
+        }
+
+        // 3. 绑定点击事件
+        themeBtn.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            // 保存用户选择
+            const isDark = htmlEl.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeIcon();
+        });
+
+        // 启动初始化
+        initTheme();
+
+
+        // --- 豆包 (Doubao/Volcengine) AI 功能配置 ---
+        const apiConfig = {
+            url: "https://ark.cn-beijing.volces.com/api/v3/chat/completions", 
+            // 【重要】请确保此处填写正确的 Key 和 Endpoint
+            apiKey: "a3814c58-aae3-417d-9689-94d4ac0a4675", 
+            model: "ep-20251121225154-zxghl" 
+        };
+
+        async function callAI(prompt, systemInstruction = "") {
+            if (!apiConfig.apiKey || apiConfig.apiKey.includes("在此处") || apiConfig.model.includes("在此处")) {
+                return "配置提示：请在 index.html 代码底部填入您的豆包 API Key 和 推理接入点 ID (Endpoint ID)。";
+            }
+            try {
+                const response = await fetch(apiConfig.url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiConfig.apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: apiConfig.model,
+                        messages: [
+                            { role: "system", content: systemInstruction },
+                            { role: "user", content: prompt }
+                        ],
+                        stream: false
+                    })
+                });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || 'API 请求失败');
+                }
+                const data = await response.json();
+                return data.choices[0].message.content || "AI 暂时没有回复。";
+            } catch (error) {
+                console.error(error);
+                return "AI 服务连接失败。请检查 API Key 配置。";
+            }
+        }
+
+        // --- 新增：智能诊断逻辑 ---
+        const symptomsDB = {
+            "head": ["头痛", "头晕", "失眠", "视力模糊", "面部麻木", "耳鸣"],
+            "neck": ["颈部僵硬", "落枕", "吞咽困难", "颈部肿块"],
+            "chest": ["胸痛", "心悸", "呼吸困难", "咳嗽", "咳痰"],
+            "abdomen": ["胃痛", "腹胀", "恶心呕吐", "腹泻", "便秘"],
+            "pelvis": ["尿频尿急", "腰痛", "生殖器疼痛"],
+            "arm": ["手臂麻木", "关节疼痛", "肌肉无力", "手指震颤"],
+            "leg": ["膝盖疼痛", "水肿", "静脉曲张", "行走困难", "抽筋"]
+        };
+
+        let selectedSymptoms = new Set(); 
+        let currentPartId = '';
+        let currentPartName = '';
+
+        function selectBodyPart(name, id) {
+            currentPartName = name;
+            currentPartId = id;
+            const modal = document.getElementById('symptom-modal');
+            const modalTitle = document.getElementById('modal-part-name');
+            const checkboxList = document.getElementById('symptom-checkboxes');
+
+            modalTitle.innerText = `${name} - 症状选择`;
+            checkboxList.innerHTML = '';
+
+            const list = symptomsDB[id] || ["疼痛", "红肿", "无力"];
+
+            list.forEach(sym => {
+                const label = document.createElement('label');
+                // 适配暗黑模式的勾选框样式
+                label.className = 'flex items-center p-3 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer transition-colors';
+                const isChecked = selectedSymptoms.has(`${name}: ${sym}`);
+                label.innerHTML = `
+                    <input type="checkbox" value="${sym}" class="w-5 h-5 text-cyan-600 rounded focus:ring-cyan-500" ${isChecked ? 'checked' : ''}>
+                    <span class="ml-3 text-slate-700 dark:text-slate-200">${sym}</span>
+                `;
+                checkboxList.appendChild(label);
+            });
+
+            modal.classList.remove('modal-hidden');
+            modal.classList.add('modal-visible');
+        }
+
+        function closeSymptomModal() {
+            const modal = document.getElementById('symptom-modal');
+            modal.classList.add('modal-hidden');
+            modal.classList.remove('modal-visible');
+        }
+
+        function confirmSymptoms() {
+            const checkboxes = document.querySelectorAll('#symptom-checkboxes input[type="checkbox"]:checked');
+            checkboxes.forEach(cb => {
+                selectedSymptoms.add(`${currentPartName}: ${cb.value}`);
+            });
+            renderSelectedSymptoms();
+            closeSymptomModal();
+        }
+
+        function renderSelectedSymptoms() {
+            const container = document.getElementById('selected-symptoms-list');
+            const btn = document.getElementById('analyze-btn');
+            
+            if (selectedSymptoms.size === 0) {
+                container.innerHTML = '<span class="text-slate-400 dark:text-slate-500 text-sm italic self-center w-full text-center">暂无已选症状，请点击左侧人体模型选择...</span>';
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+
+            container.innerHTML = '';
+            selectedSymptoms.forEach(item => {
+                const tag = document.createElement('span');
+                // 标签颜色适配
+                tag.className = 'bg-cyan-100 dark:bg-cyan-900/50 text-cyan-800 dark:text-cyan-200 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-1';
+                tag.innerHTML = `
+                    ${item} 
+                    <i data-lucide="x" class="w-3 h-3 cursor-pointer hover:text-cyan-900 dark:hover:text-white" onclick="removeSymptom('${item}')"></i>
+                `;
+                container.appendChild(tag);
+            });
+            lucide.createIcons();
+            
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function removeSymptom(item) {
+            selectedSymptoms.delete(item);
+            renderSelectedSymptoms();
+        }
+
+        function clearSymptoms() {
+            selectedSymptoms.clear();
+            renderSelectedSymptoms();
+            document.getElementById('diagnosis-result-card').classList.add('hidden');
+        }
+
+        async function analyzeSymptoms() {
+            const resultCard = document.getElementById('diagnosis-result-card');
+            const resultContent = document.getElementById('diagnosis-content');
+            const btn = document.getElementById('analyze-btn');
+
+            resultCard.classList.remove('hidden');
+            resultContent.innerHTML = `<div class="flex flex-col items-center justify-center py-10 text-cyan-600 dark:text-cyan-400 animate-pulse">
+                <i data-lucide="activity" class="w-10 h-10 mb-2"></i>
+                <p>AI 正在分析您的症状数据...</p>
+                <p class="text-xs text-slate-400">正在比对医学知识库</p>
+            </div>`;
+            lucide.createIcons();
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin inline mr-2"></i> 分析中...';
+            lucide.createIcons();
+
+            const symptomsStr = Array.from(selectedSymptoms).join('、');
+            const prompt = `我目前的身体症状如下：${symptomsStr}。请分析可能患有的疾病。请按照以下格式输出结果：1. 列出3个最可能的疾病，按可能性从高到低排序，并标注大概的可能性百分比。2. 针对每种疾病，简要说明其成因（缘由）。3. 针对每种疾病，给出建议的治疗方案或缓解措施。请使用 Markdown 格式，使用加粗和小标题让排版清晰易读。`;
+            
+            const systemInstruction = "你是一位经验丰富的全科医生 AI。你的任务是根据用户提供的症状进行初步鉴别诊断。你的语气应该专业、冷静且充满关怀。必须使用简体中文。";
+
+            const response = await callAI(prompt, systemInstruction);
+
+            resultContent.innerHTML = marked.parse(response);
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="activity" class="w-4 h-4 inline mr-2"></i> 重新分析';
+            lucide.createIcons();
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // --- 原有功能 ---
+        async function askHealthQA() {
+            const inputEl = document.getElementById('qa-input');
+            const resultEl = document.getElementById('qa-result');
+            const btnEl = document.getElementById('qa-btn');
+            const query = inputEl.value.trim();
+            if (!query) return;
+
+            resultEl.innerHTML = `<div class="flex items-center gap-2 text-blue-500 dark:text-blue-400"><i data-lucide="loader-2" class="animate-spin w-5 h-5"></i> 正在咨询...</div>`;
+            lucide.createIcons();
+            btnEl.disabled = true;
+
+            const response = await callAI(query, "你是一位友善的医生助手，用中文简短回答健康问题。");
+            resultEl.innerHTML = `<div class="prose prose-sm prose-slate dark:prose-invert ai-response">${marked.parse(response)}</div>`;
+            btnEl.disabled = false;
+            inputEl.value = ''; 
+        }
+
+        async function simplifyTerm() {
+            const inputEl = document.getElementById('term-input');
+            const resultEl = document.getElementById('term-result');
+            const btnEl = document.getElementById('term-btn');
+            const query = inputEl.value.trim();
+            if (!query) return;
+
+            resultEl.innerHTML = `<div class="flex items-center gap-2 text-cyan-500 dark:text-cyan-400"><i data-lucide="loader-2" class="animate-spin w-5 h-5"></i> 正在翻译...</div>`;
+            lucide.createIcons();
+            btnEl.disabled = true;
+
+            const response = await callAI(query, "你是医学术语翻译官，把专业术语解释成大白话。");
+            resultEl.innerHTML = `<div class="prose prose-sm prose-slate dark:prose-invert ai-response">${marked.parse(response)}</div>`;
+            btnEl.disabled = false;
+            inputEl.value = ''; 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(type, 1000);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeSymptomModal();
+                    toggleContactModal(false);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
